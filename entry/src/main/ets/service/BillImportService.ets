@@ -368,11 +368,11 @@ class BillImportService {
     // 清理上次解压残留，避免旧文件干扰
     this.removeIfExist(zipPath);
     this.removeDirIfExist(extractDir);
-    const file = fs.openSync(zipPath, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC);
+    const file: fs.File = await fs.open(zipPath, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC);
     try {
-      fs.writeSync(file.fd, bytes.buffer);
+      await fs.write(file.fd, bytes.buffer);
     } finally {
-      fs.closeSync(file);
+      await fs.close(file);
     }
     fs.mkdirSync(extractDir, true);
     await zlib.decompressFile(zipPath, extractDir);

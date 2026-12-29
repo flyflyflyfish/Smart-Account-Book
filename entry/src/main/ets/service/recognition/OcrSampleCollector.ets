@@ -103,10 +103,10 @@ class OcrSampleCollector {
   async sampleCount(context: common.Context): Promise<number> {
     try {
       const path = this.samplesPath(context);
-      if (!fs.accessSync(path)) {
+      if (!(await fs.access(path))) {
         return 0;
       }
-      const content = fs.readTextSync(path);
+      const content: string = await fs.readText(path);
       return content.split('\n').filter((line: string): boolean => line.trim().length > 0).length;
     } catch (error) {
       Logger.error('统计训练样本失败', (error as Error).message);
